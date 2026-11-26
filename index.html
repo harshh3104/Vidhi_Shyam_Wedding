@@ -1,0 +1,649 @@
+<title>Vidhi and Shyam Express</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Rozha+One&display=swap">
+<style>
+/* Layout concept: a night-time royal train journey. Hero is a palace station with toran, lanterns and a train rolling past. A departures board lists the seven functions, each function is its own coloured station with a scene, an enamel station sign and a heritage ticket. A route bar with a tiny train tracks your scroll. */
+:root {
+  --night: #0B0D24; --night2: #17124D;
+  --gold: #E9BE5B; --gold-hi: #F8E3A6; --gold-lo: #9C7420;
+  --maroon: #7A1C33; --rose: #E58A9C;
+  --paper: #FFF8EA; --paper-ink: #2B0D14; --paper-muted: #7F6168; --stamp: #B3261E;
+  --board: #08080B; --amber: #FFB91F; --green: #4ADE80;
+  --ink: #F6EBDD; --muted: #CDBBB4; --line: rgba(233,190,91,.28);
+  --display: "Rozha One", Georgia, "Times New Roman", serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--night); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6; -webkit-text-size-adjust: 100%; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 90; background: var(--night); }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.1; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+img { max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+.g { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1100px; margin-inline: auto; }
+.mono { font-family: var(--mono); text-transform: uppercase; letter-spacing: .14em; font-size: .72rem; }
+.kicker { font-family: var(--mono); text-transform: uppercase; letter-spacing: .2em; font-size: .75rem; color: var(--gold); font-weight: 500; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- route bar ---------- */
+.routebar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 80; background: rgba(11,13,36,.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.rb { display: flex; align-items: center; gap: 14px; height: 52px; }
+.rb-name { flex: 0 0 96px; font-family: var(--mono); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.rb-track { position: relative; flex: 1; height: 24px; margin-inline: 8px; }
+.rb-track::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: repeating-linear-gradient(90deg, rgba(233,190,91,.45) 0 6px, transparent 6px 10px); }
+.rb-fill { position: absolute; left: 0; top: 10px; height: 4px; border-radius: 2px; background: var(--gold); width: 0; }
+.rb-dot { position: absolute; top: 3px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--night); border: 2px solid var(--gold); display: block; }
+.rb-dot.on { background: var(--gold); }
+.rb-dot::after { content: ""; position: absolute; inset: -9px; }
+.rb-train { position: absolute; top: -5px; left: 0; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; background: var(--gold); display: grid; place-items: center; box-shadow: 0 3px 10px rgba(0,0,0,.5); z-index: 2; pointer-events: none; }
+.rb-train svg { width: 20px; height: 20px; }
+
+/* ---------- hero ---------- */
+.hero { position: relative; overflow: hidden; background:
+  radial-gradient(900px 520px at 82% 34%, rgba(233,190,91,.2), transparent 62%),
+  radial-gradient(700px 500px at 6% 8%, rgba(122,28,51,.55), transparent 62%),
+  linear-gradient(180deg, var(--night2), var(--night) 88%); }
+.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; animation: twinkle 5s ease-in-out infinite alternate;
+  background-image:
+    radial-gradient(1.6px 1.6px at 8% 24%, #fff, transparent), radial-gradient(1.2px 1.2px at 22% 12%, #fff, transparent),
+    radial-gradient(1.8px 1.8px at 38% 30%, #fff8d9, transparent), radial-gradient(1.2px 1.2px at 52% 8%, #fff, transparent),
+    radial-gradient(1.6px 1.6px at 66% 18%, #fff, transparent), radial-gradient(1.3px 1.3px at 78% 8%, #fff8d9, transparent),
+    radial-gradient(1.5px 1.5px at 92% 26%, #fff, transparent), radial-gradient(1.2px 1.2px at 30% 52%, #fff, transparent),
+    radial-gradient(1.4px 1.4px at 14% 66%, #fff8d9, transparent), radial-gradient(1.2px 1.2px at 88% 58%, #fff, transparent); }
+@keyframes twinkle { from { opacity: .45; } to { opacity: 1; } }
+.toran { display: block; width: 100%; height: 72px; position: relative; z-index: 1; }
+.hero-grid { position: relative; z-index: 1; display: grid; gap: 28px 56px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "arch" "pass"; padding-block: 26px 12px; }
+.h-title { grid-area: title; } .h-arch { grid-area: arch; } .h-pass { grid-area: pass; }
+.names { display: grid; margin-top: 12px; font-size: clamp(3.6rem, 14vw, 8rem); line-height: .95; letter-spacing: -.01em; }
+.names span, .names i { background: linear-gradient(180deg, var(--gold-hi), var(--gold) 55%, var(--gold-lo)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.names i { font-style: normal; font-size: .5em; background: none; color: var(--rose); -webkit-text-fill-color: var(--rose); padding-left: .6em; line-height: 1; }
+.date-line { margin-top: 18px; font-family: var(--mono); font-size: .82rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-hi); }
+.full-names { margin-top: 8px; color: var(--muted); }
+.h-arch { position: relative; justify-self: center; width: min(100%, 360px); }
+.arch { aspect-ratio: 3 / 4.1; border-radius: 999px 999px 16px 16px; overflow: hidden; background: #1a1536;
+  box-shadow: 0 0 0 5px var(--night), 0 0 0 7px var(--gold), 0 0 0 13px var(--night), 0 0 0 14px var(--gold-lo), 0 0 90px rgba(233,190,91,.28); }
+.arch img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; display: block; }
+.lantern { position: absolute; top: -34px; width: 44px; height: 110px; transform-origin: 50% 0; animation: sway 4.6s ease-in-out infinite alternate; z-index: 2; }
+.lantern.l { left: -14px; } .lantern.r { right: -14px; animation-delay: -2.2s; }
+@keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@media (min-width: 900px) {
+  .hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); grid-template-areas: "title arch" "pass arch"; align-items: start; }
+  .h-arch { justify-self: end; align-self: center; width: min(100%, 380px); }
+}
+
+/* paper tickets */
+.drop { filter: drop-shadow(0 16px 22px rgba(0,0,0,.45)); }
+.paper { background: var(--paper); color: var(--paper-ink); border-radius: 14px;
+  -webkit-mask: radial-gradient(circle 11px at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 11px at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat; }
+.pass-top { background: var(--maroon); color: var(--gold-hi); border-radius: 14px 14px 0 0; padding: 12px 20px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pass-body { padding: 16px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+.pass-body > div { min-width: 0; }
+.wide { grid-column: 1 / -1; }
+.fl-l { font-family: var(--mono); font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: var(--paper-muted); }
+.fl-v { font-weight: 700; font-size: 1.04rem; line-height: 1.3; overflow-wrap: anywhere; }
+.fl-v small { display: block; font-weight: 400; font-size: .82rem; color: var(--paper-muted); }
+.paper label { display: block; margin-bottom: 4px; }
+.paper input { color-scheme: light; font: inherit; font-weight: 700; font-size: 1.15rem; width: 100%; border: 0; border-bottom: 2px dashed #CDB9AE; background: transparent; color: var(--paper-ink); padding: 4px 0 6px; border-radius: 0; outline-offset: 4px; }
+.paper input::placeholder { color: #A98F89; font-weight: 400; }
+.pass-foot { border-top: 2px dashed #D9C7BE; padding: 12px 20px 16px; display: flex; align-items: center; gap: 16px; justify-content: space-between; }
+.barcode { height: 36px; flex: 1; min-width: 80px; background: repeating-linear-gradient(90deg, #2B0D14 0 2px, transparent 2px 5px, #2B0D14 5px 6px, transparent 6px 10px, #2B0D14 10px 13px, transparent 13px 15px); border-radius: 2px; }
+.stamp { font-family: var(--mono); font-weight: 600; font-size: .7rem; letter-spacing: .14em; border: 2px solid currentColor; padding: 4px 9px; border-radius: 6px; transform: rotate(-6deg); text-transform: uppercase; white-space: nowrap; color: var(--stamp); }
+
+/* countdown flip tiles */
+.count { margin-top: 26px; }
+.count .mono { color: var(--gold-hi); display: block; margin-bottom: 10px; }
+.flips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 480px; }
+.flip { position: relative; background: linear-gradient(#1D1D2A 50%, #14141E 50%); border: 1px solid #34344A; border-radius: 10px; padding: 12px 4px 8px; text-align: center; box-shadow: 0 6px 16px rgba(0,0,0,.4); }
+.flip::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 4px); height: 1px; background: rgba(0,0,0,.7); }
+.flip b { display: block; font-family: var(--mono); font-weight: 600; font-size: clamp(1.5rem, 7vw, 2.3rem); line-height: 1.1; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+.flip span { font-family: var(--mono); font-size: .6rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.count .sub { margin-top: 10px; color: var(--muted); font-size: .92rem; }
+.btn { font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; border: 2px solid var(--gold); background: transparent; color: var(--gold-hi); }
+.btn:hover { background: rgba(233,190,91,.15); }
+.share { margin-top: 18px; }
+
+/* hero train */
+.hero-rail { position: relative; z-index: 1; height: 126px; overflow: hidden; margin-top: 10px; }
+.hero-rail::after { content: ""; position: absolute; left: 0; right: 0; bottom: 10px; height: 4px; background: var(--gold-lo); }
+.hero-rail::before { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 8px; background: repeating-linear-gradient(90deg, #4a3414 0 8px, transparent 8px 34px); }
+.htrain { position: absolute; left: 0; bottom: 14px; width: 900px; height: 100px; animation: roll 34s linear infinite; animation-delay: -12s; }
+@keyframes roll { from { transform: translateX(-920px); } to { transform: translateX(100vw); } }
+.puff { fill: #E8E2F2; opacity: 0; transform-box: fill-box; transform-origin: center; animation: puff 3.2s ease-out infinite; }
+.puff:nth-of-type(2) { animation-delay: 1.05s; } .puff:nth-of-type(3) { animation-delay: 2.1s; }
+@keyframes puff { 0% { opacity: 0; transform: translate(0,0) scale(.4); } 18% { opacity: .75; } 100% { opacity: 0; transform: translate(-46px,-58px) scale(1.7); } }
+
+/* train colours */
+.tb { fill: var(--tc, #FFF1D6); } .ts { fill: var(--ts, #7A1C33); } .tw { fill: var(--tw, #F6D88A); } .tk { fill: #17121D; } .te { fill: #2A1620; } .tg { fill: var(--gold); }
+
+/* announcement strip */
+.announce { background: var(--gold); color: #2B0D14; overflow: hidden; white-space: nowrap; border-block: 3px double #2B0D14; }
+.mq { display: inline-flex; animation: mq 46s linear infinite; }
+.mq span { padding: 10px 26px; font-family: var(--mono); font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; }
+@keyframes mq { to { transform: translateX(-50%); } }
+
+/* ---------- departures board ---------- */
+.depart { padding-block: clamp(56px, 9vw, 96px) 0; scroll-margin-top: 60px; }
+.sec-head { display: grid; gap: 10px; margin-bottom: 28px; max-width: 640px; }
+.sec-head h2 { font-size: clamp(1.9rem, 5vw, 3rem); }
+.sec-head p { color: var(--muted); }
+.board { background: var(--board); border-radius: 16px; padding: clamp(14px, 3vw, 28px); box-shadow: 0 0 0 6px #2B2B36, 0 0 0 8px #44445A, 0 24px 50px rgba(0,0,0,.55), inset 0 0 40px rgba(255,185,31,.05); }
+.board-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 2px solid #26262F; margin-bottom: 8px; color: var(--amber); }
+.board-head b { font-family: var(--mono); font-weight: 600; letter-spacing: .2em; font-size: clamp(1rem, 3.4vw, 1.4rem); }
+.board-head span { font-family: var(--mono); font-size: .8rem; letter-spacing: .12em; }
+.brow { display: grid; grid-template-columns: 96px minmax(0, 1.15fr) minmax(0, 1.5fr) 92px 118px; gap: 8px 14px; align-items: center; padding: 14px 8px; border-bottom: 1px solid #1C1C24; text-decoration: none; color: var(--amber); font-family: var(--mono); font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; }
+.brow:hover { background: rgba(255,185,31,.07); }
+.brow .when { white-space: nowrap; }
+.brow .where { color: #D9A22B; letter-spacing: .04em; font-size: .74rem; line-height: 1.35; overflow-wrap: anywhere; }
+.brow .tm { white-space: nowrap; }
+.st { font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-align: right; white-space: nowrap; }
+.st.soon { color: var(--amber); animation: blink 1.6s steps(2, jump-none) infinite; } .st.ok { color: var(--green); }
+@keyframes blink { 50% { opacity: .25; } }
+.fl { display: inline-grid; place-items: center; width: .95em; height: 1.45em; margin-right: 2px; background: #16161E; border-radius: 3px; position: relative; font-style: normal; font-size: clamp(1rem, 4.2vw, 1.35rem); font-weight: 600; color: var(--amber); }
+.fl::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #000; }
+.fl.sp { background: transparent; } .fl.sp::after { display: none; }
+@media (max-width: 760px) {
+  .brow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name st" "when when" "where where" "tm tm"; padding-block: 16px; }
+  .brow .nm { grid-area: name; } .brow .when { grid-area: when; } .brow .where { grid-area: where; } .brow .tm { grid-area: tm; } .brow .st { grid-area: st; }
+}
+
+/* ---------- Platform One ---------- */
+.plat { position: relative; padding-block: clamp(64px, 10vw, 110px); margin-top: clamp(56px, 9vw, 96px); background: linear-gradient(180deg, #1A0C22, #2A0E26 60%, #1A0C22); overflow: hidden; scroll-margin-top: 60px; }
+.dots::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, var(--dot, rgba(255,255,255,.08)) 1.6px, transparent 2.2px) 0 0 / 24px 24px, radial-gradient(circle, var(--dot2, rgba(255,255,255,.05)) 1.6px, transparent 2.2px) 12px 12px / 24px 24px; }
+.plat-grid { position: relative; display: grid; gap: 40px; align-items: center; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 880px) { .plat-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 72px; } }
+.polaroid { margin: 0; background: var(--paper); padding: 12px 12px 16px; border-radius: 6px; box-shadow: 0 18px 40px rgba(0,0,0,.5); transform: rotate(-2deg); max-width: 400px; justify-self: center; width: 100%; }
+.polaroid img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 40%; display: block; border-radius: 2px; }
+.polaroid figcaption { font-family: var(--mono); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-muted); padding-top: 12px; text-align: center; }
+.plat h2 { font-size: clamp(2rem, 5.4vw, 3.2rem); margin: 10px 0 16px; }
+.plat p.t { color: var(--muted); max-width: 48ch; }
+.hosts { display: flex; gap: 22px; margin-top: 30px; flex-wrap: wrap; }
+.host { width: 150px; }
+.host .arch { box-shadow: 0 0 0 3px var(--night), 0 0 0 5px var(--gold), 0 14px 30px rgba(0,0,0,.45); }
+.host .arch img { object-position: 50% 38%; }
+.plate { margin-top: 18px; text-align: center; background: linear-gradient(#F1D58C, #B2842B); color: #2B0D14; border-radius: 6px; padding: 7px 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 6px 14px rgba(0,0,0,.4); }
+.plate b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.02rem; line-height: 1.15; }
+.plate small { font-family: var(--mono); font-size: .6rem; letter-spacing: .14em; text-transform: uppercase; }
+
+/* ---------- Stations ---------- */
+.station { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(180deg, var(--s1), var(--s2)); color: var(--ink); padding-block: clamp(56px, 8vw, 92px) 188px; scroll-margin-top: 52px; border-top: 3px solid var(--a); }
+.ghost { position: absolute; right: 3%; top: 4px; font-family: var(--display); font-size: clamp(9rem, 28vw, 22rem); line-height: 1; color: var(--a); opacity: .09; pointer-events: none; z-index: -1; }
+.st-grid { position: relative; display: grid; gap: 34px; align-items: center; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .st-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; } .station.flip-lr .st-grid > :first-child { order: 2; } }
+.sign { --sign: #F2B51A; --sign-ink: #1B1204; position: relative; background-color: var(--sign); color: var(--sign-ink); border-radius: 10px; padding: 16px 26px 18px; text-align: center;
+  background-image: radial-gradient(circle at 15px 15px, rgba(0,0,0,.4) 3.4px, transparent 4.2px), radial-gradient(circle at calc(100% - 15px) 15px, rgba(0,0,0,.4) 3.4px, transparent 4.2px), radial-gradient(circle at 15px calc(100% - 15px), rgba(0,0,0,.4) 3.4px, transparent 4.2px), radial-gradient(circle at calc(100% - 15px) calc(100% - 15px), rgba(0,0,0,.4) 3.4px, transparent 4.2px);
+  box-shadow: 0 0 0 4px var(--sign), 0 0 0 7px var(--sign-ink), 0 20px 40px rgba(0,0,0,.4); }
+.sign small { display: block; font-family: var(--mono); font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; }
+.sign h2 { font-size: clamp(2.2rem, 8.4vw, 3.4rem); line-height: 1; letter-spacing: .02em; text-transform: uppercase; margin: 8px 0 10px; overflow-wrap: anywhere; }
+.sign .rule { height: 3px; background: var(--sign-ink); margin-bottom: 9px; }
+.st-date { margin-top: 28px; font-family: var(--display); font-size: clamp(1.4rem, 4vw, 2rem); color: var(--a); }
+.st-blurb { margin-top: 10px; color: var(--muted); max-width: 44ch; font-size: 1.04rem; }
+.dist { margin-top: 18px; display: inline-flex; flex-direction: column; font-family: var(--mono); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); border-left: 3px solid var(--a); padding-left: 12px; }
+.dist b { font-weight: 600; font-size: .95rem; letter-spacing: .08em; color: var(--ink); }
+
+/* heritage ticket */
+.ticket { --stub: 98px; display: grid; grid-template-columns: var(--stub) minmax(0, 1fr); background: var(--paper); color: var(--paper-ink); border-radius: 14px;
+  -webkit-mask: radial-gradient(circle 10px at var(--stub) 0, #0000 96%, #000), radial-gradient(circle 10px at var(--stub) 100%, #0000 96%, #000), radial-gradient(circle 12px at 0 50%, #0000 96%, #000), radial-gradient(circle 12px at 100% 50%, #0000 96%, #000);
+  -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle 10px at var(--stub) 0, #0000 96%, #000), radial-gradient(circle 10px at var(--stub) 100%, #0000 96%, #000), radial-gradient(circle 12px at 0 50%, #0000 96%, #000), radial-gradient(circle 12px at 100% 50%, #0000 96%, #000);
+  mask-composite: intersect; }
+.stub { border-right: 2px dashed #D3BFB3; padding: 18px 6px; display: grid; justify-items: center; align-content: center; gap: 2px; text-align: center; background: linear-gradient(180deg, rgba(0,0,0,.05), transparent 70%); }
+.stub b { font-family: var(--display); font-weight: 400; font-size: 2.6rem; line-height: 1; color: var(--sc); }
+.stub span { font-family: var(--mono); font-weight: 600; letter-spacing: .16em; font-size: .8rem; }
+.stub i { font-style: normal; font-family: var(--mono); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-muted); }
+.stub em { margin-top: 10px; font-style: normal; font-family: var(--mono); font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; border: 1.5px solid var(--sc); color: var(--sc); border-radius: 4px; padding: 2px 6px; }
+.t-main { padding: 16px 22px 18px; display: grid; gap: 12px; min-width: 0; align-content: start; }
+.tk-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: var(--paper-muted); font-size: .64rem; }
+.t-main h3 { font-size: clamp(1.25rem, 3.6vw, 1.7rem); color: var(--paper-ink); }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; }
+.fields > div { min-width: 0; }
+.fields dt { font-family: var(--mono); font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--paper-muted); }
+.fields dd { margin: 0; font-weight: 700; font-size: .98rem; line-height: 1.35; overflow-wrap: anywhere; }
+.tba { color: var(--stamp); font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px !important; }
+.chip { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; font-size: .86rem; line-height: 1.25; border: 1.5px solid #E0D0C4; border-radius: 999px; padding: 5px 12px 5px 6px; background: #fff; }
+.chip i { display: inline-flex; flex: none; }
+.chip i b { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0,0,0,.25); margin-right: -5px; }
+.chip i b:last-child { margin-right: 0; }
+.chip em { white-space: nowrap; flex: none; font-style: normal; font-family: var(--mono); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-muted); }
+.chip.nosw { padding-left: 12px; }
+.tk-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; border-top: 2px dashed #E0D0C4; padding-top: 14px; }
+.map { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 700; font-size: .9rem; color: #fff; background: var(--sc); padding: 10px 17px; border-radius: 999px; }
+.map:hover { filter: brightness(1.12); }
+.ticket .stamp { color: var(--sc); }
+
+/* scenes + crossing train */
+.scene { position: absolute; left: 0; bottom: 0; width: 100%; height: 160px; z-index: -1; fill: var(--sil); }
+.xing { position: absolute; left: 0; right: 0; bottom: 20px; height: 100px; overflow: hidden; pointer-events: none; }
+.xing::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--a); opacity: .9; }
+.xing::before { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 7px; background: repeating-linear-gradient(90deg, rgba(0,0,0,.5) 0 8px, transparent 8px 30px); }
+.xing svg { position: absolute; left: 0; bottom: 4px; width: 900px; height: 100px; will-change: transform; transform: translateX(-920px); }
+.fw { stroke: var(--a); stroke-width: 2.4; stroke-linecap: round; animation: tw 2.6s ease-in-out infinite alternate; }
+@keyframes tw { from { opacity: .35; } to { opacity: 1; } }
+
+/* ---------- window seat gallery ---------- */
+.seat { padding-block: clamp(64px, 10vw, 110px); background: radial-gradient(900px 400px at 50% 0, rgba(233,190,91,.12), transparent 70%), var(--night); }
+.windows { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 6px 26px; margin-inline: -6px; }
+.win { flex: 0 0 min(74vw, 290px); scroll-snap-align: center; margin: 0; }
+@media (min-width: 900px) { .windows { overflow: visible; } .win { flex: 1 1 0; min-width: 0; } }
+.frame { padding: 12px; border-radius: 34px 34px 18px 18px; background: linear-gradient(145deg, #F1D58C, #B2842B 45%, #6E4B12); box-shadow: 0 18px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.55); }
+.pane { position: relative; border-radius: 24px 24px 8px 8px; overflow: hidden; aspect-ratio: 3 / 4; background: #111; box-shadow: inset 0 0 0 3px rgba(0,0,0,.55); }
+.pane img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pane::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.16) 0 20%, transparent 20.5% 100%); pointer-events: none; }
+.win figcaption { text-align: center; font-family: var(--mono); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-hi); padding-top: 14px; }
+
+/* ---------- footer ---------- */
+.foot { padding-block: clamp(56px, 9vw, 96px) 64px; text-align: center; background: linear-gradient(180deg, var(--night), #12081C); border-top: 1px solid var(--line); }
+.foot .wrap { display: grid; gap: 22px; justify-items: center; }
+.foot .sign { max-width: 520px; width: 100%; }
+.foot .sign h2 { font-size: clamp(1.8rem, 6.4vw, 3rem); }
+.foot p { color: var(--muted); max-width: 52ch; }
+.foot .fam { font-family: var(--display); font-size: clamp(1.3rem, 4vw, 1.8rem); color: var(--gold-hi); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .mq, .htrain, .puff, .lantern, .hero::before, .st.soon, .fw { animation: none; }
+  .htrain { transform: translateX(max(0px, calc(50vw - 450px))); }
+  .puff { opacity: .4; }
+}
+@media (max-width: 420px) {
+  .ticket { --stub: 80px; }
+  .stub b { font-size: 2.1rem; } .t-main { padding: 14px 14px 16px; }
+  .rb-name { flex-basis: 84px; font-size: .6rem; }
+  .brow { font-size: .76rem; }
+}
+</style>
+
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="trainSym" viewBox="0 0 900 100"></symbol></defs></svg>
+
+<nav class="routebar" aria-label="Journey progress">
+  <div class="g"><div class="wrap rb">
+    <span class="rb-name" id="rbName">Departures</span>
+    <div class="rb-track" id="rbTrack">
+      <i class="rb-fill" id="rbFill"></i>
+      <span class="rb-train" id="rbTrain" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="15" rx="4" fill="#2B0D14"/><rect x="7.5" y="6" width="9" height="5" rx="1.5" fill="#F6D88A"/><circle cx="9" cy="14.5" r="1.2" fill="#F6D88A"/><circle cx="15" cy="14.5" r="1.2" fill="#F6D88A"/><path d="M8 21l2-3M16 21l-2-3" stroke="#2B0D14" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+    </div>
+  </div></div>
+</nav>
+
+<header class="hero">
+  <svg class="toran" viewBox="0 0 1200 72" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <defs>
+      <pattern id="toranP" width="72" height="72" patternUnits="userSpaceOnUse">
+        <path d="M0 4 Q36 22 72 4" fill="none" stroke="#E9BE5B" stroke-width="2.2"/>
+        <path d="M36 14 C25 26 25 42 36 54 C47 42 47 26 36 14Z" fill="#1F8A5B"/>
+        <path d="M36 20 V50" stroke="#0E5A3A" stroke-width="1.3"/>
+        <circle cx="36" cy="59" r="6.5" fill="#F59E0B"/><circle cx="36" cy="59" r="3" fill="#FFD36B"/><circle cx="36" cy="69" r="2.6" fill="#E9BE5B"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="72" fill="url(#toranP)"/>
+  </svg>
+
+  <div class="g"><div class="wrap hero-grid">
+    <div class="h-title">
+      <p class="kicker">Aavjo &middot; The Royal Wedding Express</p>
+      <h1 class="names"><span>Vidhi</span><i>&amp;</i><span>Shyam</span></h1>
+      <p class="date-line">Thursday 25 February 2027 &middot; Surat</p>
+      <p class="full-names">AR. Vidhi Gandhi &amp; CA. Shyam Vaiwala</p>
+    </div>
+
+    <div class="h-arch">
+      <svg class="lantern l" viewBox="0 0 44 110" aria-hidden="true"><path d="M22 0V26" stroke="#E9BE5B" stroke-width="2"/><rect x="12" y="24" width="20" height="6" rx="2" fill="#9C7420"/><path d="M10 32h24l5 30c0 12-7 20-17 20S5 74 5 62Z" fill="#C8362F"/><path d="M22 32v50M13 34c-5 12-5 34 0 46M31 34c5 12 5 34 0 46" stroke="#F6D88A" stroke-width="1.4" fill="none"/><rect x="14" y="80" width="16" height="5" rx="2" fill="#9C7420"/><path d="M18 85v20M22 85v24M26 85v20" stroke="#E9BE5B" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="lantern r" viewBox="0 0 44 110" aria-hidden="true"><path d="M22 0V26" stroke="#E9BE5B" stroke-width="2"/><rect x="12" y="24" width="20" height="6" rx="2" fill="#9C7420"/><path d="M10 32h24l5 30c0 12-7 20-17 20S5 74 5 62Z" fill="#C8362F"/><path d="M22 32v50M13 34c-5 12-5 34 0 46M31 34c5 12 5 34 0 46" stroke="#F6D88A" stroke-width="1.4" fill="none"/><rect x="14" y="80" width="16" height="5" rx="2" fill="#9C7420"/><path d="M18 85v20M22 85v24M26 85v20" stroke="#E9BE5B" stroke-width="2" stroke-linecap="round"/></svg>
+      <div class="arch"><img src="img/hero.jpg" alt="Vidhi and Shyam together, smiling, in matching purple and ivory outfits" fetchpriority="high"></div>
+    </div>
+
+    <div class="h-pass">
+      <div class="drop"><div class="paper" aria-label="Boarding pass">
+        <div class="pass-top mono"><span>Boarding pass</span><span>Train No. 250227</span></div>
+        <div class="pass-body">
+          <div class="wide"><label class="fl-l" for="guestName">Passenger &middot; type your name</label><input id="guestName" type="text" placeholder="Dear Guest" maxlength="40" autocomplete="name"></div>
+          <div><div class="fl-l">From</div><div class="fl-v">Mosariya<small>Sat, 23 Jan 2027</small></div></div>
+          <div><div class="fl-l">To</div><div class="fl-v">Reception<small>Sat, 27 Feb 2027</small></div></div>
+          <div class="wide"><div class="fl-l">Main event</div><div class="fl-v">Mandap Central, Thu 25 Feb 2027<small>Singapuri Wadi, Salabatpura, Surat</small></div></div>
+        </div>
+        <div class="pass-foot"><div class="barcode" aria-hidden="true"></div><span class="stamp">All stops</span></div>
+      </div></div>
+
+      <div class="count">
+        <span class="mono" id="cLabel">Mandap Central departs in</span>
+        <div class="flips">
+          <div class="flip"><b id="cd">--</b><span>Days</span></div>
+          <div class="flip"><b id="ch">--</b><span>Hours</span></div>
+          <div class="flip"><b id="cm">--</b><span>Mins</span></div>
+          <div class="flip"><b id="cs">--</b><span>Secs</span></div>
+        </div>
+        <p class="sub" id="cSub"></p>
+        <p class="share"><button class="btn" id="copyLink" type="button">Copy link to share</button> <span class="mono" id="copyMsg" role="status" style="margin-left:10px"></span></p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="hero-rail" aria-hidden="true">
+    <svg class="htrain" viewBox="0 0 900 100"><use href="#trainSym"/><circle class="puff" cx="858" cy="12" r="9"/><circle class="puff" cx="858" cy="12" r="9"/><circle class="puff" cx="858" cy="12" r="9"/></svg>
+  </div>
+</header>
+
+<div class="announce" aria-hidden="true"><div class="mq" id="mq"></div></div>
+
+<main>
+  <section class="depart" id="departures" aria-labelledby="depH">
+    <div class="g"><div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Platform announcement</p>
+        <h2 id="depH">Departures</h2>
+        <p>Seven functions, five weeks. Tap any row to jump to that station and see the venue and directions.</p>
+      </div>
+      <div class="board">
+        <div class="board-head"><b>DEPARTURES &middot; SURAT</b><span id="clock">--:--:--</span></div>
+        <div id="rows"></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="plat dots" id="platform-one" aria-labelledby="platH" style="--dot:rgba(233,190,91,.1);--dot2:rgba(233,190,91,.05)">
+    <div class="g"><div class="wrap plat-grid">
+      <figure class="polaroid">
+        <img src="img/engage.jpg" alt="Vidhi and Shyam in matching pink outfits at their engagement ceremony" loading="lazy">
+        <figcaption>Platform One &middot; Engagement ceremony</figcaption>
+      </figure>
+      <div>
+        <p class="kicker">Platform One</p>
+        <h2 id="platH">Where the journey began</h2>
+        <p class="t">A Chartered Accountant who found the one entry that finally balances everything. Now the whole family is boarding with them.</p>
+        <div class="hosts">
+          <div class="host"><div class="arch"><img src="img/vidhi.jpg" alt="Portrait of Vidhi Gandhi" loading="lazy"></div><div class="plate"><b>AR. Vidhi Gandhi</b><small>The bride</small></div></div>
+          <div class="host"><div class="arch"><img src="img/shyam.jpg" alt="Portrait of CA Shyam Vaiwala" loading="lazy" style="object-position:50% 48%"></div><div class="plate"><b>CA. Shyam Vaiwala</b><small>The groom</small></div></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <div id="stations"></div>
+
+  <section class="seat" id="seat" aria-labelledby="seatH">
+    <div class="g"><div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Window seat</p>
+        <h2 id="seatH">Postcards from the journey so far</h2>
+        <p>A few of our favourite views along the way. Swipe on a phone.</p>
+      </div>
+      <div class="windows">
+        <figure class="win"><div class="frame"><div class="pane"><img src="img/lake1.jpg" alt="Vidhi and Shyam looking at each other by the water at sunset" loading="lazy" style="object-position:50% 70%"></div></div><figcaption>By the water</figcaption></figure>
+        <figure class="win"><div class="frame"><div class="pane"><img src="img/door.jpg" alt="Vidhi and Shyam in front of a green door covered with red flowers" loading="lazy" style="object-position:50% 90%"></div></div><figcaption>The green door</figcaption></figure>
+        <figure class="win"><div class="frame"><div class="pane"><img src="img/lake2.jpg" alt="Vidhi and Shyam smiling together by the lake" loading="lazy" style="object-position:50% 65%"></div></div><figcaption>Golden hour</figcaption></figure>
+        <figure class="win"><div class="frame"><div class="pane"><img src="img/mango.jpg" alt="Shyam and Vidhi sharing a happy moment under a mango tree" loading="lazy" style="object-position:50% 55%"></div></div><figcaption>Under the mango tree</figcaption></figure>
+      </div>
+    </div></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="g"><div class="wrap">
+    <div class="sign"><small>You have arrived</small><h2>Mandap Central</h2><div class="rule"></div><small>25 &middot; 02 &middot; 2027 &middot; Surat</small></div>
+    <p class="fam">With love and blessings from the Gandhi and Vaiwala families</p>
+    <p>Thank you for travelling with us. We cannot wait to see you on the platform.</p>
+  </div></div>
+</footer>
+
+<script>
+/* ===== Edit here: put each function's time as text, for example "7:00 PM onwards" ===== */
+var HOME = "531B Swami Gunatitnagar Society, Bhatar, Surat";
+var WADI = "Singapuri Wadi (garden), Salabatpura, Surat";
+var STOPS = [
+  { name: "Mosariya",   date: "2027-01-23", role: "Departure",       time: "", venue: "Khatodara Wadi, Khatodara, Surat", q: "Khatodara Wadi, Khatodara, Surat",
+    blurb: "The journey leaves the platform with the family's blessings.", scene: "village",
+    pal: { s1: "#2B1206", s2: "#7C3A0E", a: "#FFB454", ink: "#FFF1DE", mut: "#F0D2B0", sil: "#1B0B03", sc: "#B4570C" } },
+  { name: "Katha",      date: "2027-02-21", role: "Quiet halt",      time: "", venue: "At home, " + HOME, q: HOME,
+    blurb: "A prayerful gathering at home before the celebrations pick up speed.", scene: "temple", dress: [{ w: "Bride", t: "Saree" }],
+    pal: { s1: "#2A0C14", s2: "#5E1B2B", a: "#F2C56B", ink: "#FFF1DE", mut: "#E8C9C2", sil: "#1C0710", sc: "#8A1F33" } },
+  { name: "Mahendi",    date: "2027-02-23", role: "Mehndi junction", time: "", venue: "At home, " + HOME, q: HOME,
+    blurb: "Hands decorated, songs sung, and a lot of laughter.", scene: "mandala", dress: [{ w: "Bride", t: "Green", c: ["#2E7D4F"] }, { w: "Everyone else", t: "Pink", c: ["#E88AA8"] }],
+    pal: { s1: "#0A271C", s2: "#17573C", a: "#B7E07A", ink: "#EAFBE0", mut: "#BFD9B5", sil: "#07180F", sc: "#1F6B45" } },
+  { name: "Haldi",      date: "2027-02-25", role: "Yellow platform", time: "", venue: "At home, " + HOME, q: HOME,
+    blurb: "Turmeric, family and plenty of yellow. Wear something you don't mind staining.", scene: "marigold", dress: [{ w: "Bride", t: "Purple", c: ["#6B2C91"] }, { w: "Everyone else", t: "Green", c: ["#2E7D4F"] }],
+    pal: { s1: "#F2B705", s2: "#FBDD66", a: "#6E3600", ink: "#2E1C00", mut: "#573B00", sil: "#C77D00", sc: "#A06000", sign: "#1D2F7A", signInk: "#FFF3C4", tw: "#5B3A00", dot: "rgba(120,70,0,.14)", dot2: "rgba(120,70,0,.08)" } },
+  { name: "Grahshanti", date: "2027-02-25", role: "Blessing halt",   time: "", venue: WADI, q: "Singapuri Wadi, Salabatpura, Surat",
+    blurb: "A ritual for peace and good fortune before the wedding vows.", scene: "planets", dress: [{ w: "Bride", t: "Yellow saree", c: ["#F2C230"] }],
+    pal: { s1: "#25092B", s2: "#5A1A57", a: "#F4A8D6", ink: "#FFEAF6", mut: "#E5C2DA", sil: "#170519", sc: "#8A2A7A" } },
+  { name: "Wedding",    date: "2027-02-25", role: "Mandap Central",  time: "", venue: WADI, q: "Singapuri Wadi, Salabatpura, Surat", main: true,
+    blurb: "The main platform. Two families become one.", scene: "mandap", dress: [{ w: "Bride", t: "Red", c: ["#B3161F"] }, { w: "Groom", t: "Ivory", c: ["#F4EBD8"] }],
+    pal: { s1: "#4D0812", s2: "#9E1428", a: "#FFD27A", ink: "#FFF1E0", mut: "#F2CDBF", sil: "#2E050B", sc: "#B3161F" } },
+  { name: "Reception",  date: "2027-02-27", role: "Grand terminus",  time: "", venue: WADI, q: "Singapuri Wadi, Salabatpura, Surat",
+    blurb: "The last stop. Dinner, dancing and a toast to the newlyweds.", scene: "skyline", dress: [{ w: "Bride", t: "Rose gold and light ivory chaniya choli", c: ["#C9877A", "#F4EBD8"] }, { w: "Groom", t: "Black suit", c: ["#17121D"] }],
+    pal: { s1: "#060F2B", s2: "#12296B", a: "#C8D7FF", ink: "#EEF3FF", mut: "#B8C5E8", sil: "#040A1E", sc: "#1E3F9E" } }
+];
+var WEDDING = new Date("2027-02-25T00:00:00+05:30");
+var FIRST = new Date("2027-01-23T00:00:00+05:30");
+var WD = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var MO = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function $(id) { return document.getElementById(id); }
+function pad(n) { return n < 10 ? "0" + n : "" + n; }
+function dparts(s) { var d = new Date(s + "T12:00:00+05:30"); return { d: d.getUTCDate(), m: d.getUTCMonth(), w: d.getUTCDay(), y: d.getUTCFullYear() }; }
+
+/* ----- train symbol ----- */
+(function () {
+  var s = "";
+  for (var i = 0; i < 3; i++) {
+    var x = i * 232;
+    s += '<rect class="tb" x="' + x + '" y="14" width="222" height="56" rx="10"/><rect class="ts" x="' + x + '" y="50" width="222" height="7"/>';
+    for (var j = 0; j < 5; j++) s += '<rect class="tw" x="' + (x + 16 + j * 40) + '" y="24" width="28" height="20" rx="5"/>';
+    [40, 70, 152, 182].forEach(function (o) { s += '<circle class="tk" cx="' + (x + o) + '" cy="79" r="9"/>'; });
+    s += '<rect class="tk" x="' + (x + 222) + '" y="58" width="10" height="6"/>';
+  }
+  s += '<rect class="te" x="698" y="16" width="64" height="52" rx="5"/><rect class="tg" x="692" y="10" width="76" height="8" rx="3"/><rect class="tw" x="710" y="26" width="32" height="18" rx="4"/>' +
+       '<rect class="te" x="760" y="32" width="112" height="36" rx="18"/><rect class="tg" x="760" y="52" width="112" height="5"/>' +
+       '<path class="te" d="M848 32 L843 8 H868 L863 32Z"/><rect class="tg" x="840" y="4" width="32" height="6" rx="3"/><rect class="te" x="788" y="22" width="22" height="12" rx="6"/>' +
+       '<path class="te" d="M872 68 L898 84 L872 84Z"/><circle class="tw" cx="874" cy="42" r="6"/>' +
+       '<circle class="tk" cx="722" cy="78" r="14"/><circle class="tg" cx="722" cy="78" r="5"/><circle class="tk" cx="770" cy="81" r="10"/><circle class="tk" cx="808" cy="81" r="10"/><circle class="tk" cx="846" cy="81" r="10"/><rect class="tk" x="722" y="76" width="124" height="3"/>';
+  $("trainSym").innerHTML = s;
+})();
+
+/* ----- announcement strip ----- */
+(function () {
+  var t = "Attention please &middot; The Vidhi &amp; Shyam Express for Mandap Central departs on Thursday 25 February 2027 &middot; Passengers are requested to bring blessings, appetite and dancing shoes &middot; Seven stations, one destination &middot; ";
+  var one = '<span>' + t + '</span><span>' + t + '</span>';
+  $("mq").innerHTML = one + one;
+})();
+
+/* ----- departures board ----- */
+function flaps(text) { return text.toUpperCase().split("").map(function (c) { return c === " " ? '<i class="fl sp"> </i>' : '<i class="fl" data-f="' + esc(c) + '">' + esc(c) + '</i>'; }).join(""); }
+(function () {
+  var html = "";
+  STOPS.forEach(function (s, i) {
+    var p = dparts(s.date);
+    var when = WD[p.w].slice(0, 3) + " " + pad(p.d) + " " + MO[p.m].slice(0, 3);
+    var tm = s.time ? esc(s.time) : "Time soon";
+    var short = s.venue.replace(/^At home, .*/, "At home, Bhatar, Surat");
+    html += '<a class="brow" href="#stop-' + (i + 1) + '">' +
+      '<span class="when">' + when + '</span><span class="nm" aria-label="' + esc(s.name) + '">' + flaps(s.name) + '</span>' +
+      '<span class="where">' + esc(short) + '</span><span class="tm">' + tm + '</span>' +
+      '<span class="st ' + (s.time ? "ok" : "soon") + '">' + (s.time ? "On time" : "Timing soon") + '</span></a>';
+  });
+  $("rows").innerHTML = html;
+
+  var done = false;
+  var io = new IntersectionObserver(function (es) {
+    if (done || !es[0].isIntersecting) return; done = true;
+    var tiles = [].slice.call(document.querySelectorAll("#rows .fl[data-f]"));
+    var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", k = 0;
+    var iv = setInterval(function () {
+      k++;
+      tiles.forEach(function (t, j) { t.textContent = k < 4 + (j % 8) ? chars[Math.floor(Math.random() * 26)] : t.getAttribute("data-f"); });
+      if (k > 14) { clearInterval(iv); tiles.forEach(function (t) { t.textContent = t.getAttribute("data-f"); }); }
+    }, 70);
+  }, { threshold: 0.35 });
+  io.observe($("rows"));
+})();
+
+/* ----- scenes ----- */
+function trees(xs) { return xs.map(function (x, i) { var r = 18 + (i % 3) * 6; return '<g transform="translate(' + x + ' 0)"><rect x="-4" y="100" width="8" height="40"/><circle cx="0" cy="' + (92 - r * 0.3) + '" r="' + (r + 10) + '"/><circle cx="' + (-r * 0.8) + '" cy="104" r="' + (r * 0.7 + 7) + '"/><circle cx="' + (r * 0.8) + '" cy="104" r="' + (r * 0.7 + 7) + '"/></g>'; }).join(""); }
+function temple(x, y, s) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-64" y="-50" width="128" height="50"/><path d="M-56 -50 L0 -122 L56 -50Z"/><path d="M-32 -98 L0 -152 L32 -98Z"/><circle cx="0" cy="-158" r="7"/><path d="M0 -165 V-182 L16 -176 L0 -170" /></g>'; }
+function flower(x, y, r) { var p = ""; for (var k = 0; k < 8; k++) { var a = k * Math.PI / 4; p += '<circle cx="' + (x + Math.cos(a) * r * .62).toFixed(1) + '" cy="' + (y + Math.sin(a) * r * .62).toFixed(1) + '" r="' + (r * .46).toFixed(1) + '"/>'; } return p + '<circle cx="' + x + '" cy="' + y + '" r="' + (r * .42).toFixed(1) + '" fill="#FFE27A" fill-opacity=".85"/>'; }
+function dome(x, w, h) { return '<path d="M' + (x - w / 2) + ' 140 V' + (140 - h) + ' A' + (w / 2) + ' ' + (w / 2) + ' 0 0 1 ' + (x + w / 2) + ' ' + (140 - h) + ' V140Z"/><rect x="' + (x - 2) + '" y="' + (140 - h - w / 2 - 14) + '" width="4" height="14"/><circle cx="' + x + '" cy="' + (140 - h - w / 2 - 16) + '" r="4"/>'; }
+function burst(x, y) { var s = ""; for (var k = 0; k < 12; k++) { var a = k * Math.PI / 6; s += '<line class="fw" x1="' + (x + Math.cos(a) * 8).toFixed(1) + '" y1="' + (y + Math.sin(a) * 8).toFixed(1) + '" x2="' + (x + Math.cos(a) * 26).toFixed(1) + '" y2="' + (y + Math.sin(a) * 26).toFixed(1) + '" style="animation-delay:-' + (k * .2).toFixed(1) + 's"/>'; } return s + '<circle cx="' + x + '" cy="' + y + '" r="3.5" style="fill:var(--a)"/>'; }
+var SCENES = {
+  village: function () { return '<path d="M0 118 Q160 66 330 108 T660 98 T990 110 T1200 92 V160 H0Z"/>' + trees([70, 230, 520, 770, 1010, 1150]) + '<path d="M350 138 V114 L396 86 L442 114 V138Z"/><rect x="0" y="136" width="1200" height="24"/>'; },
+  temple: function () { return temple(600, 138, 1) + temple(250, 138, .62) + temple(950, 138, .62) + temple(90, 138, .38) + temple(1110, 138, .38) + '<rect x="0" y="136" width="1200" height="24"/>'; },
+  mandala: function () {
+    var pet = ""; for (var k = 0; k < 8; k++) { var a = k * Math.PI / 4; pet += '<circle cx="' + (55 + Math.cos(a) * 42).toFixed(1) + '" cy="' + (96 + Math.sin(a) * 42).toFixed(1) + '" r="5"/>'; }
+    return '<defs><pattern id="mand" width="110" height="160" patternUnits="userSpaceOnUse"><g fill="none" stroke="var(--sil)" stroke-width="5"><circle cx="55" cy="96" r="30"/><circle cx="55" cy="96" r="15"/></g><g fill="var(--sil)">' + pet + '<circle cx="55" cy="96" r="5"/><path d="M0 40 q27 -26 55 0 q28 26 55 0" fill="none" stroke="var(--sil)" stroke-width="4"/></g></pattern></defs><rect y="30" width="1200" height="110" fill="url(#mand)"/><rect x="0" y="136" width="1200" height="24"/>'; },
+  marigold: function () { var s = ""; for (var x = 30, i = 0; x < 1200; x += 62, i++) s += flower(x, 106 + (i % 3) * 8, 17 + (i % 4) * 3) + '<ellipse cx="' + (x + 31) + '" cy="126" rx="14" ry="6" transform="rotate(-20 ' + (x + 31) + ' 126)"/>'; return s + '<rect x="0" y="136" width="1200" height="24"/>'; },
+  planets: function () {
+    var r = [22, 15, 12, 10, 20, 14, 17, 12, 12], s = '<path d="M110 118 Q600 -18 1090 118" fill="none" stroke="var(--sil)" stroke-width="3" stroke-dasharray="3 9"/>';
+    for (var i = 0; i < 9; i++) { var x = 110 + i * 122.5, y = 112 - 78 * Math.sin(Math.PI * i / 8); s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r[i] + '"/>'; if (i === 6) s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="30" ry="7" fill="none" stroke="var(--sil)" stroke-width="3"/>'; }
+    return s + '<rect x="0" y="136" width="1200" height="24"/>'; },
+  mandap: function () { var s = '<rect x="466" y="128" width="268" height="12"/><rect x="480" y="62" width="10" height="66"/><rect x="710" y="62" width="10" height="66"/><rect x="546" y="62" width="8" height="66"/><rect x="646" y="62" width="8" height="66"/><path d="M468 66 Q600 -34 732 66Z"/><circle cx="600" cy="-2" r="7"/><path d="M594 8 L600 -10 L606 8Z"/>';
+    for (var x = 480; x <= 724; x += 14) s += '<circle cx="' + x + '" cy="72" r="3.2"/>';
+    for (var k = 0; k < 6; k++) { var ax = 20 + k * 74; s += '<path d="M' + ax + ' 138 V108 A24 24 0 0 1 ' + (ax + 48) + ' 108 V138Z"/>'; var bx = 760 + k * 74 + 20; if (bx + 48 < 1200) s += '<path d="M' + bx + ' 138 V108 A24 24 0 0 1 ' + (bx + 48) + ' 108 V138Z"/>'; }
+    return s + '<rect x="0" y="136" width="1200" height="24"/>'; },
+  skyline: function () { return burst(230, 52) + burst(600, 30) + burst(970, 58) + dome(120, 70, 34) + dome(330, 90, 46) + dome(600, 110, 50) + dome(870, 90, 46) + dome(1080, 70, 34) + '<rect x="190" y="96" width="40" height="44"/><rect x="450" y="104" width="30" height="36"/><rect x="720" y="104" width="30" height="36"/><rect x="980" y="96" width="40" height="44"/><rect x="0" y="136" width="1200" height="24"/>'; }
+};
+
+/* ----- stations ----- */
+(function () {
+  var wd = dparts("2027-02-25"), out = "";
+  var wedUTC = Date.UTC(2027, 1, 25);
+  STOPS.forEach(function (s, i) {
+    var p = dparts(s.date), n = i + 1;
+    var diff = Math.round((Date.UTC(p.y, p.m, p.d) - wedUTC) / 864e5);
+    var dist = diff < 0 ? Math.abs(diff) + (Math.abs(diff) === 1 ? " day" : " days") + " to go" : diff === 0 ? "You have arrived" : diff + (diff === 1 ? " day" : " days") + " past";
+    var pal = s.pal, st = "--s1:" + pal.s1 + ";--s2:" + pal.s2 + ";--a:" + pal.a + ";--ink:" + pal.ink + ";--muted:" + pal.mut + ";--sil:" + pal.sil + ";--sc:" + pal.sc +
+      (pal.sign ? ";--sign:" + pal.sign + ";--sign-ink:" + pal.signInk : "") + (pal.tw ? ";--tw:" + pal.tw : "") + (pal.dot ? ";--dot:" + pal.dot + ";--dot2:" + pal.dot2 : "");
+    var maps = "https://www.google.com/maps/search/" + encodeURIComponent(s.q);
+    var dress = "";
+    if (s.dress) {
+      dress = '<div class="wide"><dt>Dress code</dt><dd class="chips">' + s.dress.map(function (d) {
+        var sw = d.c ? '<i>' + d.c.map(function (c) { return '<b style="background:' + c + '"></b>'; }).join("") + '</i>' : "";
+        return '<span class="chip' + (d.c ? "" : " nosw") + '">' + sw + '<em>' + esc(d.w) + '</em> ' + esc(d.t) + '</span>';
+      }).join("") + '</dd></div>';
+    }
+    var time = s.time ? esc(s.time) : '<span class="tba">To be announced</span>';
+    out += '<section class="station dots' + (n % 2 === 0 ? " flip-lr" : "") + '" id="stop-' + n + '" data-name="' + esc(s.name) + '" style="' + st + '" aria-label="' + esc(s.name) + '">' +
+      '<span class="ghost" aria-hidden="true">' + n + '</span>' +
+      '<div class="g"><div class="wrap st-grid">' +
+        '<div>' +
+          '<div class="sign"><small>Stop ' + n + ' of ' + STOPS.length + (s.main ? " &middot; Main event" : "") + '</small><h2>' + esc(s.name) + '</h2><div class="rule"></div><small>' + esc(s.role) + '</small></div>' +
+          '<p class="st-date">' + WD[p.w] + ', ' + p.d + ' ' + MO[p.m] + ' ' + p.y + '</p>' +
+          '<p class="st-blurb">' + esc(s.blurb) + '</p>' +
+          '<p class="dist"><span>Distance to Mandap Central</span><b>' + dist + '</b></p>' +
+        '</div>' +
+        '<div class="drop"><article class="ticket">' +
+          '<div class="stub"><b>' + p.d + '</b><span>' + MO[p.m].slice(0, 3).toUpperCase() + '</span><i>' + WD[p.w].slice(0, 3) + '</i><em>Coach S' + n + '</em></div>' +
+          '<div class="t-main">' +
+            '<div class="tk-head mono"><span>Royal Wedding Express</span><span>No. 250227</span></div>' +
+            '<h3>Admit one, and bring the family</h3>' +
+            '<dl class="fields"><div><dt>Time</dt><dd>' + time + '</dd></div><div><dt>Fare</dt><dd>Your blessings</dd></div><div class="wide"><dt>Venue</dt><dd>' + esc(s.venue) + '</dd></div>' + dress + '</dl>' +
+            '<div class="tk-foot"><a class="map" href="' + maps + '" target="_blank" rel="noopener">Open in Maps &rarr;</a><span class="stamp">Punched</span></div>' +
+          '</div>' +
+        '</article></div>' +
+      '</div></div>' +
+      '<svg class="scene" viewBox="0 0 1200 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + SCENES[s.scene]() + '</svg>' +
+      '<div class="xing" aria-hidden="true"><svg viewBox="0 0 900 100"><use href="#trainSym"/></svg></div>' +
+    '</section>';
+  });
+  $("stations").innerHTML = out;
+})();
+
+/* ----- route bar dots ----- */
+(function () {
+  var track = $("rbTrack"), n = STOPS.length;
+  STOPS.forEach(function (s, i) {
+    var a = document.createElement("a");
+    a.className = "rb-dot"; a.href = "#stop-" + (i + 1); a.setAttribute("aria-label", s.name);
+    a.style.left = (i / (n - 1) * 100) + "%"; a.id = "rbd" + i;
+    track.insertBefore(a, $("rbTrain"));
+  });
+})();
+
+/* ----- countdown ----- */
+function tick() {
+  var now = new Date(), diff = WEDDING - now;
+  if (diff <= 0) {
+    $("cLabel").textContent = "The train has arrived";
+    ["cd", "ch", "cm", "cs"].forEach(function (id) { $(id).textContent = "00"; });
+    $("cSub").textContent = "Welcome to Mandap Central."; return;
+  }
+  var s = Math.floor(diff / 1000);
+  $("cd").textContent = Math.floor(s / 86400);
+  $("ch").textContent = pad(Math.floor(s % 86400 / 3600));
+  $("cm").textContent = pad(Math.floor(s % 3600 / 60));
+  $("cs").textContent = pad(s % 60);
+  var toFirst = Math.ceil((FIRST - now) / 86400000);
+  $("cSub").textContent = toFirst > 0 ? "First stop, Mosariya, leaves in " + toFirst + (toFirst === 1 ? " day." : " days.") : "The journey has already started. See the stations below.";
+}
+tick(); setInterval(tick, 1000);
+function clock() { try { $("clock").textContent = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata" }) + " IST"; } catch (e) {} }
+clock(); setInterval(clock, 1000);
+
+/* ----- scroll: route bar + crossing trains ----- */
+(function () {
+  var secs = [].slice.call(document.querySelectorAll(".station")), xs = [].slice.call(document.querySelectorAll(".xing"));
+  var fill = $("rbFill"), tr = $("rbTrain"), nameEl = $("rbName"), n = secs.length;
+  var depart = $("departures"), plat = $("platform-one"), seat = $("seat");
+  function update() {
+    var vh = window.innerHeight, y = window.scrollY, line = y + vh * 0.35;
+    var tops = secs.map(function (s) { return s.offsetTop; });
+    var idx = -1; for (var i = 0; i < n; i++) if (line >= tops[i]) idx = i;
+    var cont = 0;
+    if (idx >= 0) {
+      var end = idx < n - 1 ? tops[idx + 1] : tops[idx] + secs[idx].offsetHeight;
+      var f = Math.min(1, Math.max(0, (line - tops[idx]) / (end - tops[idx])));
+      cont = idx < n - 1 ? idx + f : (n - 1);
+    }
+    var pct = cont / (n - 1) * 100;
+    tr.style.left = pct + "%"; fill.style.width = pct + "%";
+    for (var d = 0; d < n; d++) $("rbd" + d).classList.toggle("on", d <= idx);
+    var label = "Departures";
+    if (idx >= 0) label = (idx + 1) + ". " + secs[idx].getAttribute("data-name");
+    if (idx === n - 1 && line > seat.offsetTop) label = "Window seat";
+    else if (idx < 0 && line > plat.offsetTop) label = "Platform One";
+    else if (idx < 0 && line < depart.offsetTop) label = "Welcome aboard";
+    nameEl.textContent = label;
+    xs.forEach(function (el) {
+      var r = el.getBoundingClientRect(); if (r.bottom < -50 || r.top > vh + 50) return;
+      var p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+      el.firstElementChild.style.transform = "translateX(" + Math.round(-920 + p * (r.width + 920)) + "px)";
+    });
+  }
+  var raf = 0;
+  function on() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; update(); }); }
+  window.addEventListener("scroll", on, { passive: true }); window.addEventListener("resize", on); window.addEventListener("load", on);
+  update();
+})();
+
+/* ----- jump links scroll without changing the address bar ----- */
+document.addEventListener("click", function (e) {
+  var a = e.target.closest ? e.target.closest('a[href^="#stop-"]') : null;
+  if (!a) return;
+  e.preventDefault();
+  var t = document.getElementById(a.getAttribute("href").slice(1));
+  if (t) t.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+});
+
+/* ----- guest name + share ----- */
+(function () {
+  var input = $("guestName");
+  try { var saved = localStorage.getItem("guest"); if (saved) input.value = saved; } catch (e) {}
+  input.addEventListener("input", function () { try { localStorage.setItem("guest", input.value.trim()); } catch (e) {} });
+  $("copyLink").addEventListener("click", function () {
+    var url = location.href.split("#")[0], m = $("copyMsg");
+    function ok() { m.textContent = "Link copied"; setTimeout(function () { m.textContent = ""; }, 2500); }
+    function fallback() {
+      var t = document.createElement("textarea"); t.value = url; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); ok(); } catch (e) { m.textContent = url; } document.body.removeChild(t);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fallback); else fallback();
+  });
+})();
+</script>
